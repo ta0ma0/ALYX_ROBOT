@@ -1,0 +1,3 @@
+[0;93m2026-02-11 12:00:02.273080498 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card1/device/vendor"[m
+2026-02-11 12:00:02,539 INFO alyx.speech: Скрипт запущен. Начинаем фазу ожидания.
+2026-02-11 12:00:02,539 INFO alyx.speech: Ждем 39.0 минут перед генерацией...

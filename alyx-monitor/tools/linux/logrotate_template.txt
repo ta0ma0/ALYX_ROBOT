@@ -1,0 +1,14 @@
+# sudo nano /etc/logrotate.d/alyx-conntrack
+/var/log/alyx_conntrack/conntrack_events.log {
+    daily                  
+    rotate 3               
+    compress               
+    delaycompress          
+    missingok              
+    notifempty             
+    create 640 root root   
+    postrotate
+        
+        systemctl restart alyx-conntrack.service >/dev/null 2>&1 || true
+    endscript
+}

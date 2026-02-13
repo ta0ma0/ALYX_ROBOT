@@ -1,0 +1,10 @@
+# /etc/systemd/system/alyx-conntrack.service 
+[Unit] 
+Description=ALYX conntrack event logger 
+After=network.target 
+[Service] 
+Type=simple 
+ExecStart=/usr/bin/bash -c '/usr/sbin/conntrack -E 2>/dev/null >> /var/log/alyx_conntrack/conntrack_events.log' 
+Restart=always 
+User=root 
+Group=root

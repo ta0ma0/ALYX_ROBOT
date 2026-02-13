@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body { margin: 0; background: #0e0e10; overflow: hidden; color: #ccc; }
+    circle { fill: #00bfff; cursor: pointer; }
+    line { stroke: #666; stroke-opacity: 0.6; }
+    text { font-size: 12px; fill: #aaa; }
+  </style>
+</head>
+<body>
+<svg width="100vw" height="100vh"></svg>
+<script>
+async function draw() {
+  const data = await fetch("/network_topology").then(r => r.json());
+
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const svg = d3.select("svg")
+    .attr("width", width)
+    .attr("height", height);
+
+  const simulation = d3.forceSimulation(data.nodes)
+    .force("link", d3.forceLink(data.links).id(d => d.id).distance(80))
+    .force("charge", d3.forceManyBody().strength(-120))
+    .force("center", d3.forceCenter(width / 2, height / 2));
+
+  const link = svg.append("g")
+    .selectAll("line")
+    .data(data.links)
+    .join("line");
+
+  const node = svg.append("g")
+    .selectAll("circle")
+    .data(data.nodes)
+    .join("circle")
+      .attr("r", 5)
+      .call(drag(simulation));
+
+  const label = svg.append("g")
+    .selectAll("text")
+    .data(data.nodes)
+    .join("text")
+      .text(d => d.name)  // используем name для отображения
+      .attr("x", 8)
+      .attr("y", 3);
+
+  node.append("title")
+      .text(d => d.name);
+
+  simulation.on("tick", () => {
+    link
+      .attr("x1", d => d.source.x)
+      .attr("y1", d => d.source.y)
+      .attr("x2", d => d.target.x)
+      .attr("y2", d => d.target.y);
+    node
+      .attr("cx", d => d.x)
+      .attr("cy", d => d.y);
+    label
+      .attr("x", d => d.x + 8)
+      .attr("y", d => d.y + 3);
+  });
+
+  function drag(simulation) {
+    function dragstarted(event, d) {
+      if (!event.active) simulation.alphaTarget(0.3).restart();
+      d.fx = d.x; d.fy = d.y;
+    }
+    function dragged(event, d) {
+      d.fx = event.x; d.fy = event.y;
+    }
+    function dragended(event, d) {
+      if (!event.active) simulation.alphaTarget(0);
+      d.fx = null; d.fy = null;
+    }
+    return d3.drag().on("start", dragstarted).on("drag", dragged).on("end", dragended);
+  }
+}
+draw();
+</script>
+</body>
+</html>

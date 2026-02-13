@@ -1,0 +1,33 @@
+<!-- templates/index.html -->
+<!doctype html>
+<html>
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <canvas id="chart"></canvas>
+  <script>
+    async function loadData() {
+      const res = await fetch('/events');
+      const data = await res.json();
+      const alerts = data.filter(e => e.event_type === 'alert');
+      const counts = {};
+      for (const a of alerts) {
+        counts[a.alert.signature] = (counts[a.alert.signature] || 0) + 1;
+      }
+      const ctx = document.getElementById('chart');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(counts),
+          datasets: [{
+            label: 'Alert count',
+            data: Object.values(counts)
+          }]
+        }
+      });
+    }
+    loadData();
+  </script>
+</body>
+</html>
